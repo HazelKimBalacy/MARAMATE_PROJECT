@@ -1,5 +1,8 @@
+
 HELP.md
-.gradle
+
+### Gradle ###
+.gradle/
 build/
 !gradle/wrapper/gradle-wrapper.jar
 !**/src/main/**/build/
@@ -18,7 +21,7 @@ bin/
 !**/src/test/**/bin/
 
 ### IntelliJ IDEA ###
-.idea
+.idea/
 *.iws
 *.iml
 *.ipr
@@ -35,3 +38,7 @@ out/
 
 ### VS Code ###
 .vscode/
+
+### Maven (not used by current Gradle branch) ###
+.mvn/
+target/
