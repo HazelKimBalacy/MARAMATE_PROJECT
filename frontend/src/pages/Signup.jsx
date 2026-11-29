@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { safeReturnTo } from '../format.js'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import AuthShell from '../components/AuthShell.jsx'
 import Field from '../components/Field.jsx'
@@ -24,7 +25,7 @@ export default function Signup() {
   const location = useLocation()
   const [params] = useSearchParams()
   const continuation = params.get('continue')
-  const continueQuery = continuation?.startsWith('/?movie=') && !continuation.startsWith('//')
+  const continueQuery = safeReturnTo(continuation) !== '/'
     ? `?${new URLSearchParams({ continue: continuation })}`
     : ''
 

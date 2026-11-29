@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { safeReturnTo } from '../format.js'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import AuthShell from '../components/AuthShell.jsx'
 import Field from '../components/Field.jsx'
@@ -10,9 +11,7 @@ export default function Login() {
   const location = useLocation()
   const notice = location.state?.notice
   const continuation = new URLSearchParams(location.search).get('continue')
-  const returnTo = continuation?.startsWith('/?movie=') && !continuation.startsWith('//')
-    ? continuation
-    : '/home'
+  const returnTo = safeReturnTo(continuation)
 
   const [form, setForm] = useState({ email: '', password: '' })
   const [errors, setErrors] = useState({})
@@ -56,6 +55,7 @@ export default function Login() {
           value={form.email} onChange={set} error={errors.email} />
         <Field label="Password" name="password" type="password" autoComplete="current-password"
           value={form.password} onChange={set} error={errors.password} />
+        <p className="forgot-link"><Link to="/forgot-password">Forgot password?</Link></p>
         <button className="btn btn-ink btn-block" disabled={busy}>
           {busy ? 'Logging in…' : 'Log in'}
         </button>
