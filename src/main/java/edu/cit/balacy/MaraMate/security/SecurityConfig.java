@@ -16,8 +16,6 @@ import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
-import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
-import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
@@ -33,7 +31,8 @@ import java.util.List;
 public class SecurityConfig {
 
 	@Bean
-	SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+	SecurityFilterChain filterChain(HttpSecurity http, ActiveUserJwtConverter jwtConverter,
+									JsonSecurityErrors errors) throws Exception {
 		http
 				.cors(Customizer.withDefaults())
 				.csrf(csrf -> csrf.disable()) // stateless API: auth is a bearer token, no cookies
@@ -45,9 +44,21 @@ public class SecurityConfig {
 								"/api/auth/login",
 								"/api/auth/forgot-password",
 								"/api/auth/reset-password").permitAll()
+						// Public marathon browsing (FR-024 to FR-030)
+						.requestMatchers(HttpMethod.GET, "/api/config", "/api/events", "/api/events/**").permitAll()
+						// PayMongo has no login; the handler verifies the HMAC signature itself (NFR-011)
+						.requestMatchers(HttpMethod.POST, "/api/webhooks/paymongo").permitAll()
+						// Role rules (NFR-010, SRS Appendix B)
+						.requestMatchers("/api/reservations", "/api/reservations/**").hasRole("MOVIEGOER")
+						.requestMatchers("/api/organizer/**").hasRole("ORGANIZER")
+						.requestMatchers("/api/checkin/**").hasAnyRole("CHECKIN_STAFF", "ORGANIZER", "ADMIN")
+						.requestMatchers("/api/admin/**").hasRole("ADMIN")
 						.anyRequest().authenticated())
+				.exceptionHandling(e -> e.authenticationEntryPoint(errors).accessDeniedHandler(errors))
 				.oauth2ResourceServer(oauth -> oauth
-						.jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter())));
+						.authenticationEntryPoint(errors)
+						.accessDeniedHandler(errors)
+						.jwt(jwt -> jwt.jwtAuthenticationConverter(jwtConverter)));
 		return http.build();
 	}
 
@@ -73,16 +84,6 @@ public class SecurityConfig {
 	@Bean
 	JwtDecoder jwtDecoder(SecretKey key) {
 		return NimbusJwtDecoder.withSecretKey(key).macAlgorithm(MacAlgorithm.HS256).build();
-	}
-
-	/** Turns the "role" claim into ROLE_xxx so we can use hasRole(...) later (NFR-010). */
-	private JwtAuthenticationConverter jwtAuthenticationConverter() {
-		JwtGrantedAuthoritiesConverter authorities = new JwtGrantedAuthoritiesConverter();
-		authorities.setAuthoritiesClaimName("role");
-		authorities.setAuthorityPrefix("ROLE_");
-		JwtAuthenticationConverter converter = new JwtAuthenticationConverter();
-		converter.setJwtGrantedAuthoritiesConverter(authorities);
-		return converter;
 	}
 
 	@Bean

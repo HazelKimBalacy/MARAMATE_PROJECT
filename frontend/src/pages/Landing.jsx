@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import Logo from '../components/Logo.jsx'
 import SeatMap from '../components/SeatMap.jsx'
 import MovieCards from '../components/MovieCards.jsx'
+import EventList from '../components/EventList.jsx'
 import { useAuth } from '../auth.jsx'
 import '../styles/landing.css'
 
@@ -73,9 +74,11 @@ export default function Landing() {
           <div className="wrap">
             <h2 className="narrow">Find your next movie night.</h2>
             <p className="muted narrow">
-              Browse upcoming movie events and check each screening time before you book.
+              Browse published marathons, check each film's start time, and reserve your seats.
             </p>
             <MovieCards />
+            <h3 className="published-events-heading">Published marathons</h3>
+            <EventList />
           </div>
         </section>
 
@@ -122,7 +125,7 @@ export default function Landing() {
         <div className="wrap footer-inner">
           <Logo />
           <p>
-            Film information will come from TMDB. This product uses the TMDB API but is not endorsed or
+            Film information comes from TMDB. This product uses the TMDB API but is not endorsed or
             certified by TMDB.
           </p>
         </div>

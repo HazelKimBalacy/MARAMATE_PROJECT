@@ -75,6 +75,8 @@ p.narrow { max-width: 56ch; margin-top: 1rem; }
 .movie-card { display: block; width: 100%; overflow: hidden; padding: 0; border: 0; border-radius: 18px; background: var(--cream); color: var(--ink); text-align: left; cursor: pointer; box-shadow: 0 8px 24px rgb(49 52 71 / .12); transition: transform .18s, box-shadow .18s; }
 .movie-card:hover { transform: translateY(-4px); box-shadow: 0 14px 30px rgb(49 52 71 / .2); }
 .movie-card:focus-visible { outline: 3px solid var(--iris); outline-offset: 4px; }
+.movie-poster-card { cursor: default; }
+.movie-poster-card:hover { transform: none; box-shadow: 0 8px 24px rgb(49 52 71 / .12); }
 .movie-poster { display: block; width: 100%; aspect-ratio: 2 / 3; object-fit: cover; background: var(--haze); }
 .movie-card-info { display: block; padding: 16px; }
 .movie-card-title { display: block; min-height: 2.5em; font: 700 1.15rem/1.2 var(--font-display); }

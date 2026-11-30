@@ -39,3 +39,26 @@ export async function api(path, { method = 'GET', body, token } = {}) {
   }
   return data
 }
+
+// Downloads a file that needs the login token (a plain link cannot send the Authorization header).
+export async function download(path, filename, token) {
+  let res
+  try {
+    res = await fetch(`/api${path}`, { headers: { Authorization: `Bearer ${token}` } })
+  } catch {
+    throw new ApiError('Cannot reach the MaraMate server. Check that the backend is running on port 8080.', 0)
+  }
+  if (!res.ok) {
+    let message = `Download failed (${res.status}).`
+    try { message = (await res.json()).message || message } catch { /* not JSON */ }
+    throw new ApiError(message, res.status)
+  }
+  const url = URL.createObjectURL(await res.blob())
+  const a = document.createElement('a')
+  a.href = url
+  a.download = filename
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
+  URL.revokeObjectURL(url)
+}

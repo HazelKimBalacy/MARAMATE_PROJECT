@@ -87,6 +87,9 @@ public class AuthService {
 			throw new ApiException(HttpStatus.FORBIDDEN,
 					"Your organizer account is waiting for administrator approval. You can log in once it is approved.");
 		}
+		if (user.getStatus() == AccountStatus.REJECTED) {
+			throw new ApiException(HttpStatus.FORBIDDEN, "Your organizer request was not approved. Contact an administrator.");
+		}
 		if (user.getStatus() == AccountStatus.SUSPENDED) {
 			throw new ApiException(HttpStatus.FORBIDDEN, "This account is suspended. Contact an administrator.");
 		}

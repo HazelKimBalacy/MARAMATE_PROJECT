@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { safeReturnTo } from '../format.js'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import AuthShell from '../components/AuthShell.jsx'
 import Field from '../components/Field.jsx'
@@ -10,9 +11,7 @@ export default function Login() {
   const location = useLocation()
   const notice = location.state?.notice
   const continuation = new URLSearchParams(location.search).get('continue')
-  const returnTo = continuation?.startsWith('/?movie=') && !continuation.startsWith('//')
-    ? continuation
-    : '/'
+  const returnTo = safeReturnTo(continuation)
 
   const [form, setForm] = useState({ email: '', password: '' })
   const [errors, setErrors] = useState({})

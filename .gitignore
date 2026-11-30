@@ -1,7 +1,13 @@
 HELP.md
-.gradle
+
+# Gradle generated files
+.gradle/
 build/
+
+# Maven generated files
 target/
+
+# Preserve build directories inside source trees
 !**/src/main/**/build/
 !**/src/test/**/build/
 
