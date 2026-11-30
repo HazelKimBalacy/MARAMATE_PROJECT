@@ -1,5 +1,15 @@
 HELP.md
+
+# Gradle generated files
+.gradle/
+build/
+
+# Maven generated files
 target/
+
+# Preserve build directories inside source trees
+!**/src/main/**/build/
+!**/src/test/**/build/
 
 ### STS ###
 .apt_generated
@@ -27,13 +37,7 @@ out/
 /nbbuild/
 /dist/
 /nbdist/
+/.nb-gradle/
 
 ### VS Code ###
 .vscode/
-
-# Maven generated files
-target/
-
-# Gradle generated files
-.gradle/
-build/
