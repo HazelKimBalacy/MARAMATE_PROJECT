@@ -33,3 +33,7 @@ out/
 
 # Maven generated files
 target/
+
+# Gradle generated files
+.gradle/
+build/
