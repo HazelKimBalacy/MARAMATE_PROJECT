@@ -30,3 +30,6 @@ out/
 
 ### VS Code ###
 .vscode/
+
+# Maven generated files
+target/
