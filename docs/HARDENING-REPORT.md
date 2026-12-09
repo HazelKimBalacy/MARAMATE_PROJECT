@@ -125,7 +125,10 @@ Test run result: **Tests run: 54, Failures: 0, Errors: 0, Skipped: 0 — BUILD S
 | hardening/integration-resilience | develop | https://github.com/HazelKimBalacy/MARAMATE_PROJECT/pull/18 | Descriptive outbound-call failure logs, `IntegrationResilienceTests` |
 | test/core-feature-tests | develop | https://github.com/HazelKimBalacy/MARAMATE_PROJECT/pull/19 | `HardeningTests`, `ExternalIntegrationFailureTests` |
 | docs/hardening-report | develop | https://github.com/HazelKimBalacy/MARAMATE_PROJECT/pull/20 | This report, README test instructions |
-| develop | main | https://github.com/HazelKimBalacy/MARAMATE_PROJECT/pull/15 | Hardened release |
+| docs/hardening-report-pdf | develop | https://github.com/HazelKimBalacy/MARAMATE_PROJECT/pull/21 | Report PDF, evidence screenshots, PR links |
+| fix/sync-main-into-develop | develop | https://github.com/HazelKimBalacy/MARAMATE_PROJECT/pull/23 | Merged main into develop so develop could merge into main (history only) |
+| docs/hardening-report-final | develop | https://github.com/HazelKimBalacy/MARAMATE_PROJECT/pulls?q=is%3Apr+head%3Adocs%2Fhardening-report-final | Final report: complete branch and PR list |
+| develop | main | https://github.com/HazelKimBalacy/MARAMATE_PROJECT/pull/15, https://github.com/HazelKimBalacy/MARAMATE_PROJECT/pull/22, final: https://github.com/HazelKimBalacy/MARAMATE_PROJECT/pulls?q=is%3Apr+base%3Amain+head%3Adevelop | Hardened release |
 
 ## 5. Evidence Screenshots
 
