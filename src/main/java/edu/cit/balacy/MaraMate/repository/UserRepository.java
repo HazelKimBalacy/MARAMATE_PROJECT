@@ -1,7 +1,11 @@
 package edu.cit.balacy.MaraMate.repository;
 
+import edu.cit.balacy.MaraMate.model.AccountStatus;
+import edu.cit.balacy.MaraMate.model.Role;
 import edu.cit.balacy.MaraMate.model.User;
 import jakarta.persistence.LockModeType;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
@@ -25,4 +29,8 @@ public interface UserRepository extends JpaRepository<User, Long> {
 	@Lock(LockModeType.PESSIMISTIC_WRITE)
 	@Query("select u from User u where u.passwordResetTokenHash = :tokenHash")
 	Optional<User> findByPasswordResetTokenHashForUpdate(@Param("tokenHash") String tokenHash);
+
+	/** Hardening: paged admin user list; a null filter matches every value. */
+	@Query("select u from User u where (:status is null or u.status = :status) and (:role is null or u.role = :role)")
+	Page<User> search(@Param("status") AccountStatus status, @Param("role") Role role, Pageable pageable);
 }
