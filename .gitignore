@@ -41,3 +41,13 @@ out/
 
 ### VS Code ###
 .vscode/
+
+### Secrets and local config (never commit) ###
+.env
+.env.*
+!.env.example
+*.local.properties
+application-local.properties
+frontend/.env
+frontend/.env.*
+!frontend/.env.example

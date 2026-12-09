@@ -1,2 +1,4 @@
 *.bat text eol=crlf
 *.jar binary
+
+mvnw text eol=lf
