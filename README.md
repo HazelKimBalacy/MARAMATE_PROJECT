@@ -90,4 +90,43 @@ Try the whole flow with no external accounts:
 4. Sign up as a moviegoer, open the marathon, pick seats, reserve, and pay with the simulated payment button.
 5. Open **My reservations** to see the QR e-ticket. As an organizer, admin or check-in staff, open **Check-in** and scan or type the ticket code.
 
-Run the tests with `.\mvnw.cmd test` (uses an in-memory H2 database).
+## Running the backend tests
+
+The tests use an in-memory H2 database and fake external providers, so they need **no** database,
+API keys or internet connection. From the project root:
+
+```bash
+./mvnw test          # macOS / Linux / Git Bash
+```
+
+```powershell
+.\mvnw.cmd test      # Windows PowerShell or Command Prompt
+```
+
+Run one test class with `./mvnw test -Dtest=HardeningTests`. Reports are written to
+`target/surefire-reports/`. Expected result: `Tests run: 54, Failures: 0, Errors: 0`.
+
+| Test class | Covers |
+| --- | --- |
+| `HardeningTests` | valid request, 400 validation, 401, 403, another user's record (404), PayMongo/TMDB/Semaphore down |
+| `ErrorHandlingTests` | JSON 404/405/409/415/500 with no stack traces |
+| `ExternalIntegrationFailureTests` | PayMongo and TMDB unreachable, through the app's own endpoints |
+| `IntegrationResilienceTests` | read timeout on a hung provider, provider errors and garbage replies |
+| `PaginationAndIntegrityTests` | paged lists, ownership, transactional staff creation |
+| `AccessControlTests`, `ReservationFlowTests`, `AuthServiceTests`, `UtilTests` | roles, double booking, payment, expiry, accounts |
+
+## Hardening
+
+- Errors: every API error is JSON `{ "message": "...", "fieldErrors": { ... } }` with the right status;
+  unexpected errors return a generic 500 and are logged on the server only.
+- Paginated lists: `GET /api/events/paged`, `/api/reservations/paged`, `/api/organizer/events/paged`,
+  `/api/admin/{users,payments,sms-logs,audit-logs}/paged` with `?page=0&size=20` (size 1-100).
+- Secrets: copy `.env.example` and fill it in locally; `.env` files are ignored by git.
+- The React app shows a Not Found page for unknown URLs and returns to the login page when the session expires.
+- Report: `docs/HARDENING-REPORT.md`.
+
+## Branching
+
+`main` holds stable releases only. `develop` is the integration branch. Work happens on `fix/*`,
+`hardening/*` and `test/*` branches created from `develop`, merged into `develop` by pull request, and
+`develop` is merged into `main` by pull request.
