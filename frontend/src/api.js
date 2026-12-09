@@ -1,3 +1,5 @@
+import { announceSessionExpired } from './session.js'
+
 // Small fetch wrapper. Errors carry the API's { message, fieldErrors } shape.
 export class ApiError extends Error {
   constructor(message, status, fieldErrors = {}) {
@@ -32,6 +34,8 @@ export async function api(path, { method = 'GET', body, token } = {}) {
     }
   }
   if (!res.ok) {
+    // Hardening: a 401 on a signed-in request means the session is over; SessionWatcher logs out.
+    if (res.status === 401 && token) announceSessionExpired()
     const fallback = text?.trim()
       ? `Server error (${res.status}): ${text.trim()}`
       : `Server error (${res.status}).`
