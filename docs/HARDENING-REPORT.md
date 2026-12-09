@@ -1,9 +1,7 @@
 # IT342 – Project Hardening Report
 ### Core Feature and External Integrations
 
-> Draft for the official template (IT342-Hardening-Report-Template.docx). Every template section is kept in
-> order. Before exporting to PDF: fill in the PR links (§1, §4), paste the screenshots (§3, §5) and add the
-> test-account details (§8). Save as `MaraMate-Balacy-HazelKim-G01-Hardening.pdf` in `docs/`.
+> PDF version: `docs/MaraMate-Balacy-HazelKim-G01-Hardening.pdf`. Screenshots: `docs/hardening-screenshots/`.
 
 ## Project Information
 
@@ -17,14 +15,14 @@
 | External System 2 | TMDB (The Movie Database) API – film search and details for lineups (`TmdbClient`) |
 | (Also hardened) | Semaphore SMS API – notifications (`SemaphoreSmsGateway`) |
 | GitHub Repository | https://github.com/HazelKimBalacy/MARAMATE_PROJECT |
-| Date Submitted | 12/10/2026 |
+| Date Submitted | 12/09/2026 |
 
 ## 1. Previous Issues Resolved
 
 | Issue ID | Description | Fix Applied | Status | PR Link |
 |---|---|---|---|---|
-| ISS-01 | Live PostgreSQL and external payment/email/SMS/TMDB integrations were not verified; tests use H2, payment defaults to simulated, SMS is log-only without a key. | Each integration is now proven to fail safely through the app itself: `ExternalIntegrationFailureTests` (PayMongo and TMDB configured but unreachable → 503, no half-saved payment, seat hold kept) and `IntegrationResilienceTests` (hung server cut off by the read timeout, provider HTTP 500, garbage replies). Failure logs now name the cause instead of `null`. `.env.example` lists every key. | **Partially fixed / Open** – resilience is fixed and tested. A *live* run against real PayMongo/TMDB/Semaphore and Supabase needs private test credentials, which cannot be committed or used in CI; it stays a manual acceptance step (see §6). | [hardening/integration-resilience PR], [test/core-feature-tests PR] |
-| ISS-02 | Vite production build produced a 756.76 kB JS chunk (> 500 kB warning). | `frontend/vite.config.js`: vendor libraries split into cached chunks (React, QR scanner, QR generator). Largest chunk is now 368 kB; the warning is gone. | **Fixed** | [fix/iss-02-bundle-size PR] |
+| ISS-01 | Live PostgreSQL and external payment/email/SMS/TMDB integrations were not verified; tests use H2, payment defaults to simulated, SMS is log-only without a key. | Each integration is now proven to fail safely through the app itself: `ExternalIntegrationFailureTests` (PayMongo and TMDB configured but unreachable → 503, no half-saved payment, seat hold kept) and `IntegrationResilienceTests` (hung server cut off by the read timeout, provider HTTP 500, garbage replies). Failure logs now name the cause instead of `null`. `.env.example` lists every key. | **Partially fixed / Open** – resilience is fixed and tested. A *live* run against real PayMongo/TMDB/Semaphore and Supabase needs private test credentials, which cannot be committed or used in CI; it stays a manual acceptance step (see §6). | https://github.com/HazelKimBalacy/MARAMATE_PROJECT/pull/18, https://github.com/HazelKimBalacy/MARAMATE_PROJECT/pull/19 |
+| ISS-02 | Vite production build produced a 756.76 kB JS chunk (> 500 kB warning). | `frontend/vite.config.js`: vendor libraries split into cached chunks (React, QR scanner, QR generator). Largest chunk is now 368 kB; the warning is gone. | **Fixed** | https://github.com/HazelKimBalacy/MARAMATE_PROJECT/pull/13 |
 
 ## 2. Hardening Checklist
 
@@ -113,31 +111,35 @@ Test location: `src/test/java/edu/cit/balacy/MaraMate/` (`HardeningTests`, `Erro
 
 Test run result: **Tests run: 54, Failures: 0, Errors: 0, Skipped: 0 — BUILD SUCCESS** (`./mvnw test`, H2 in-memory database)
 
-[Screenshot – full output of `./mvnw test`]
+![./mvnw test output](hardening-screenshots/0-mvnw-test-output.png)
 
 ## 4. Branches and Pull Requests
 
 | Branch | Merged Into | Pull Request Link | What it contains |
 |---|---|---|---|
-| fix/gitignore-secrets | develop | [PR link] | Repaired `.gitignore`, ignores `.env`, adds `.env.example` and Unix `mvnw` |
-| fix/iss-02-bundle-size | develop | [PR link] | ISS-02: vendor chunk splitting, largest chunk 368 kB |
-| hardening/error-handling | develop | [PR link] | 404/405/409/415/500 JSON handlers, no stack traces, `ErrorHandlingTests` |
-| hardening/data-integrity | develop | [PR link] | Paginated list endpoints, `@Transactional` staff creation, `PaginationAndIntegrityTests` |
-| hardening/frontend-session | develop | [PR link] | Not Found page, session-expiry redirect to login |
-| hardening/integration-resilience | develop | [PR link] | Descriptive outbound-call failure logs, `IntegrationResilienceTests` |
-| test/core-feature-tests | develop | [PR link] | `HardeningTests`, `ExternalIntegrationFailureTests` |
-| docs/hardening-report | develop | [PR link] | This report, README test instructions |
-| develop | main | [PR link] | Hardened release |
+| fix/gitignore-secrets | develop | https://github.com/HazelKimBalacy/MARAMATE_PROJECT/pull/12 | Repaired `.gitignore`, ignores `.env`, adds `.env.example` and Unix `mvnw` |
+| fix/iss-02-bundle-size | develop | https://github.com/HazelKimBalacy/MARAMATE_PROJECT/pull/13 | ISS-02: vendor chunk splitting, largest chunk 368 kB |
+| hardening/error-handling | develop | https://github.com/HazelKimBalacy/MARAMATE_PROJECT/pull/14 | 404/405/409/415/500 JSON handlers, no stack traces, `ErrorHandlingTests` |
+| hardening/data-integrity | develop | https://github.com/HazelKimBalacy/MARAMATE_PROJECT/pull/16 | Paginated list endpoints, `@Transactional` staff creation, `PaginationAndIntegrityTests` |
+| hardening/frontend-session | develop | https://github.com/HazelKimBalacy/MARAMATE_PROJECT/pull/17 | Not Found page, session-expiry redirect to login |
+| hardening/integration-resilience | develop | https://github.com/HazelKimBalacy/MARAMATE_PROJECT/pull/18 | Descriptive outbound-call failure logs, `IntegrationResilienceTests` |
+| test/core-feature-tests | develop | https://github.com/HazelKimBalacy/MARAMATE_PROJECT/pull/19 | `HardeningTests`, `ExternalIntegrationFailureTests` |
+| docs/hardening-report | develop | https://github.com/HazelKimBalacy/MARAMATE_PROJECT/pull/20 | This report, README test instructions |
+| develop | main | https://github.com/HazelKimBalacy/MARAMATE_PROJECT/pull/15 | Hardened release |
 
 ## 5. Evidence Screenshots
 
-[Screenshot 1 – Sign-up form showing a validation error under the email/password fields]
+![Screenshot 1 – validation error in React](hardening-screenshots/1-validation-error.png)
 
-[Screenshot 2 – Moviegoer opening `/organizer` or another user's `/reservations/{id}`: blocked / "Reservation not found."]
+![Screenshot 2 – another user's reservation blocked](hardening-screenshots/2-blocked-access.png)
 
-[Screenshot 3 – JSON error response from the API, e.g. `GET /api/reservations` without a token → 401 `{"message":"Please log in to continue."}`]
+![Screenshot 3a – 401 JSON](hardening-screenshots/3a-json-401.png)
 
-[Screenshot 4 – External failure handled: organizer film search showing "Movie search is unavailable… Add the film manually instead." (run without `TMDB_API_KEY`), or payment showing "We could not reach the payment service…"]
+![Screenshot 3b – 404 JSON](hardening-screenshots/3b-json-404.png)
+
+![Screenshot 4 – TMDB unavailable, manual-entry fallback](hardening-screenshots/4-external-failure.png)
+
+![Screenshot 5 – Not Found page](hardening-screenshots/5-not-found.png)
 
 ## 6. Remaining Tasks
 
@@ -151,16 +153,17 @@ Test run result: **Tests run: 54, Failures: 0, Errors: 0, Skipped: 0 — BUILD S
 
 | Issue ID | Description | Steps to Reproduce | Severity | Status / Workaround |
 |---|---|---|---|---|
-| ISS-01 | Live provider/database acceptance not yet run with real credentials (resilience is fixed and tested). | Configure real test keys and Supabase, run the full flow. | Minor | Simulated payment and log-only SMS work without keys; failures are handled safely. |
+| ISS-03 | Live provider/database acceptance not yet run with real credentials (resilience is fixed and tested). | Configure real test keys and Supabase, run the full flow. | Minor | Simulated payment and log-only SMS work without keys; failures are handled safely. |
 
 ## 8. Test Accounts
 
 | Role | Username / Email | Password |
 |---|---|---|
-| Admin | [value of BOOTSTRAP_ADMIN_EMAIL] | [test password] |
-| Organizer | [test email] | [test password] |
-| Moviegoer | [test email] | [test password] |
-| Check-in Staff | [created by admin] | [test password] |
+| Admin | admin@maramate.test (from BOOTSTRAP_ADMIN_EMAIL) | Admin@12345 |
+| Organizer | organizer@maramate.test | Organizer@123 |
+| Moviegoer | moviegoer@maramate.test | Moviegoer@123 |
+| Moviegoer (second user) | moviegoer2@maramate.test | Moviegoer@123 |
+| Check-in Staff | staff@maramate.test (created by admin) | Staff@12345 |
 
 ## 9. Declaration
 
@@ -168,4 +171,4 @@ I declare that the work described in this report is my own, that it is accuratel
 
 Name: Hazel Kim Balacy
 
-Date: 12/10/2026
+Date: 12/09/2026
