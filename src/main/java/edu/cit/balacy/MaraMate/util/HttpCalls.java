@@ -69,9 +69,21 @@ public final class HttpCalls {
 		try {
 			HttpResponse<String> response = CLIENT.send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
 			return new Reply(response.statusCode(), response.body());
+		} catch (IOException e) {
+			// Hardening: the JDK's ConnectException/HttpTimeoutException often has a null message, so the provider logs
+			// said "failed: null". Name the error and the host/path (never the query, which can hold an API key).
+			throw new IOException(describe(e, request), e);
 		} catch (InterruptedException e) {
 			Thread.currentThread().interrupt();
 			throw new IOException("The request was interrupted.", e);
 		}
+	}
+
+	/** For server logs only: "HttpTimeoutException: request timed out (GET api.example.com/v1/path)". */
+	static String describe(IOException e, HttpRequest request) {
+		String detail = e.getMessage() == null || e.getMessage().isBlank() ? "" : ": " + e.getMessage();
+		URI uri = request.uri();
+		return e.getClass().getSimpleName() + detail + " (" + request.method() + " " + uri.getHost()
+				+ (uri.getPort() > 0 ? ":" + uri.getPort() : "") + uri.getRawPath() + ")";
 	}
 }
