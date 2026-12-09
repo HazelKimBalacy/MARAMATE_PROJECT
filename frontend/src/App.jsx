@@ -18,6 +18,7 @@ import VenueEditor from './pages/organizer/VenueEditor.jsx'
 import EventEditor from './pages/organizer/EventEditor.jsx'
 import EventDashboard from './pages/organizer/EventDashboard.jsx'
 import AdminHome from './pages/admin/AdminHome.jsx'
+import NotFound from './pages/NotFound.jsx'
 
 // Needs a login, and optionally one of the given roles. Other roles go to their own home page.
 function RequireAuth({ roles, children }) {
@@ -68,7 +69,7 @@ export default function App() {
 
       <Route path="/checkin" element={guard(DOOR, <CheckIn />)} />
       <Route path="/admin" element={guard(ADMIN, <AdminHome />)} />
-      <Route path="*" element={<Navigate to="/" replace />} />
+      <Route path="*" element={<NotFound />} />
     </Routes>
   )
 }
