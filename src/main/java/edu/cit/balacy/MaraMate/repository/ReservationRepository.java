@@ -3,6 +3,8 @@ package edu.cit.balacy.MaraMate.repository;
 import edu.cit.balacy.MaraMate.model.Reservation;
 import edu.cit.balacy.MaraMate.model.ReservationStatus;
 import jakarta.persistence.LockModeType;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
@@ -21,6 +23,9 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
 	Optional<Reservation> findByIdForUpdate(@Param("id") Long id);
 
 	List<Reservation> findByUserIdOrderByCreatedAtDesc(Long userId);
+
+	/** Hardening: one page of a moviegoer's reservations; the Pageable carries the sort. */
+	Page<Reservation> findByUserId(Long userId, Pageable pageable);
 
 	List<Reservation> findByEventIdOrderByCreatedAtDesc(Long eventId);
 

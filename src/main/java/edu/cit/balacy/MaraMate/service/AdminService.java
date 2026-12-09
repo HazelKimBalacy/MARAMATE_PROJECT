@@ -101,6 +101,7 @@ public class AdminService {
 	}
 
 	/** Staff cannot sign themselves up; an administrator creates them (FR-006). */
+	@Transactional // Hardening: the account and its audit entry are saved together or not at all
 	public AdminUserView createStaff(Long actorId, StaffRequest req) {
 		String email = req.email().trim().toLowerCase(Locale.ROOT);
 		if (users.existsByEmail(email)) {
